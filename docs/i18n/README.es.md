@@ -16,9 +16,11 @@ dsh-netloss mantiene la calidad de tu red actual visible justo encima del campo 
 
 ## Vista previa
 
-```
-● Loss 12% · 38ms
-```
+![Indicador de pérdida de paquetes en vivo sobre la caja de chat](../../docs/images/en/pill.png)
+
+![Al pasar el cursor: pérdida, latencia, jitter y gráfico por objetivo](../../docs/images/en/details.png)
+
+![Tarjeta de ajustes de pérdida de paquetes: objetivos, intervalo y ventana](../../docs/images/en/settings.png)
 
 | Color | Significado |
 | --- | --- |

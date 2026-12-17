@@ -16,9 +16,11 @@ dsh-netloss keeps your current network quality visible right above the chat inpu
 
 ## Preview
 
-```
-● Loss 12% · 38ms
-```
+![Live packet-loss pill above the chat composer](docs/images/en/pill.png)
+
+![Per-target loss, latency, jitter and sparkline on hover](docs/images/en/details.png)
+
+![Packet-loss settings card with targets, interval and window](docs/images/en/settings.png)
 
 | Colour | Meaning |
 | --- | --- |

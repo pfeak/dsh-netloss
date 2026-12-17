@@ -16,9 +16,11 @@ dsh-netloss hält die aktuelle Qualität deines Netzwerks direkt über dem Chat-
 
 ## Vorschau
 
-```
-● Loss 12% · 38ms
-```
+![Live-Anzeige für Paketverlust über dem Chat-Eingabefeld](../../docs/images/en/pill.png)
+
+![Beim Überfahren: Verlust, Latenz, Jitter und Sparkline je Ziel](../../docs/images/en/details.png)
+
+![Einstellungskarte für Paketverlust: Ziele, Intervall und Fenster](../../docs/images/en/settings.png)
 
 | Farbe | Bedeutung |
 | --- | --- |

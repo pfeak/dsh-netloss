@@ -16,9 +16,11 @@ dsh-netloss affiche la qualité actuelle de votre réseau juste au-dessus du cha
 
 ## Aperçu
 
-```
-● Loss 12% · 38ms
-```
+![Indicateur de perte de paquets en direct au-dessus de la zone de saisie](../../docs/images/en/pill.png)
+
+![Au survol : perte, latence, gigue et sparkline par cible](../../docs/images/en/details.png)
+
+![Carte de réglage de la perte de paquets : cibles, intervalle et fenêtre](../../docs/images/en/settings.png)
 
 | Couleur | Signification |
 | --- | --- |

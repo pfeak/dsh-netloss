@@ -16,9 +16,11 @@ dsh-netloss mantiene visibile la qualità della rete subito sopra il campo di in
 
 ## Anteprima
 
-```
-● Loss 12% · 38ms
-```
+![Pill di perdita di pacchetti in tempo reale sopra il campo di chat](../../docs/images/en/pill.png)
+
+![Al passaggio del mouse: perdita, latenza, jitter e sparkline per target](../../docs/images/en/details.png)
+
+![Scheda impostazioni perdita di pacchetti: target, intervallo e finestra](../../docs/images/en/settings.png)
 
 | Colore | Significato |
 | --- | --- |
