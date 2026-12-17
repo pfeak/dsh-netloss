@@ -1,6 +1,6 @@
 # dsh-netloss
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
 
 DeepSeek Harness 채팅 입력창 위에 항상 표시되는 실시간 패킷 손실 배지.
 
@@ -79,4 +79,4 @@ node --check index.js && node --check client.js
 
 ## 라이선스
 
-[MIT](LICENSE) © pfeak
+[MIT](../../LICENSE) © pfeak

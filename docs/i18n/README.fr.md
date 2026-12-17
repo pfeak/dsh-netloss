@@ -1,6 +1,6 @@
 # dsh-netloss
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
 
 Une pastille de perte de paquets en temps réel au-dessus de la zone de saisie de DeepSeek Harness.
 
@@ -79,4 +79,4 @@ node --check index.js && node --check client.js
 
 ## Licence
 
-[MIT](LICENSE) © pfeak
+[MIT](../../LICENSE) © pfeak

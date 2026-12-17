@@ -1,6 +1,6 @@
 # dsh-netloss
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · **Русский** · [Italiano](README.it.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · **Русский** · [Italiano](README.it.md)
 
 Индикатор потери пакетов в реальном времени над полем ввода чата DeepSeek Harness.
 
@@ -79,4 +79,4 @@ node --check index.js && node --check client.js
 
 ## Лицензия
 
-[MIT](LICENSE) © pfeak
+[MIT](../../LICENSE) © pfeak

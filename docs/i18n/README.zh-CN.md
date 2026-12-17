@@ -1,6 +1,6 @@
 # dsh-netloss
 
-[English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
+[English](../../README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
 
 DeepSeek Harness 对话输入框上方的实时丢包率胶囊。
 
@@ -79,4 +79,4 @@ node --check index.js && node --check client.js
 
 ## 许可证
 
-[MIT](LICENSE) © pfeak
+[MIT](../../LICENSE) © pfeak

@@ -1,6 +1,6 @@
 # dsh-netloss
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Italiano](README.it.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Português (Brasil)** · [Русский](README.ru.md) · [Italiano](README.it.md)
 
 Um indicador de perda de pacotes em tempo real acima da caixa de entrada do DeepSeek Harness.
 
@@ -79,4 +79,4 @@ node --check index.js && node --check client.js
 
 ## Licença
 
-[MIT](LICENSE) © pfeak
+[MIT](../../LICENSE) © pfeak

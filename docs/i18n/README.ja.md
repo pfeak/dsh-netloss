@@ -1,6 +1,6 @@
 # dsh-netloss
 
-[English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
 
 DeepSeek Harness のチャット入力欄の上に常駐する、リアルタイムのパケットロス表示ピル。
 
@@ -79,4 +79,4 @@ node --check index.js && node --check client.js
 
 ## ライセンス
 
-[MIT](LICENSE) © pfeak
+[MIT](../../LICENSE) © pfeak
