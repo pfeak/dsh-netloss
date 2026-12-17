@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="丢包率挂件">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#12222e"/>
+  <path d="M12 40a20 20 0 0 1 40 0" fill="none" stroke="#3ddc84" stroke-width="4" stroke-linecap="round"/>
+  <path d="M20 44a12 12 0 0 1 24 0" fill="none" stroke="#3ddc84" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <circle cx="32" cy="48" r="3.5" fill="#3ddc84"/>
+  <path d="M14 14l36 36" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round"/>
+</svg>

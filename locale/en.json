@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Packet-loss pill",
+    "description": "Live packet-loss and latency above the composer, sampled with ICMP on the host."
+  }
+}

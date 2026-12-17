@@ -1,0 +1,60 @@
+{
+  "name": "dsh-netloss",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Real-time packet-loss pill above the chat composer for DeepSeek Harness: ICMP sampling in the host, loss rate and RTT on the page, click to configure targets and cadence.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pfeak/dsh-netloss.git"
+  },
+  "homepage": "https://github.com/pfeak/dsh-netloss",
+  "bugs": {
+    "url": "https://github.com/pfeak/dsh-netloss/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "packet-loss",
+    "latency",
+    "network",
+    "monitor",
+    "ping"
+  ],
+  "engines": {
+    "dsh": ">=0.2.1 <0.3.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
