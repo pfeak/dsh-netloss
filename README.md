@@ -1,93 +1,82 @@
 # dsh-netloss
 
-[English](#english) | 中文
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Italiano](README.it.md)
 
-在 DeepSeek Harness 的对话输入框上方挂一个**实时丢包率**胶囊：宿主进程用系统 `ping` 采样，
-页面每几秒刷新一次丢包率与平均延迟；点一下就能改采样地址、间隔和统计窗口，配置写入
-`~/.dsh/dsh-netloss.json`，重启后仍在。
+A real-time packet-loss pill above the chat composer for DeepSeek Harness.
 
-## 它解决什么
+dsh-netloss keeps your current network quality visible right above the chat input: the host process probes your targets with the system `ping`, and the page shows the worst link's packet-loss rate and average RTT, refreshed every few seconds. Click the pill to edit targets, sampling interval and averaging window — changes apply immediately and persist to `~/.dsh/dsh-netloss.json`.
 
-AI 平台的流式响应中断、转圈、超时，很多时候不是服务端挂了，而是**本地网络在丢包**。
-但"现在到底丢不丢包"这件事，在浏览器里看不到、在 DSH 里也没有指标。这个挂件把它变成
-常驻的一行数字，附带网关探测，出问题能立刻区分「网络问题」还是「模型问题」。
+## Features
 
-## 显示
+- **Live metrics** — one ICMP probe per target every 3 seconds by default, with a 20-sample sliding window.
+- **Worst link first** — the pill reports the highest loss across your targets, so one degraded path is never averaged away.
+- **Details on hover** — per-target loss, latency, jitter and received / sent counts, plus a sparkline of recent rounds.
+- **Click to configure** — targets, sampling interval and window, with handy presets; settings are saved and restored on restart.
+- **Small and self-contained** — the host half only uses Node.js built-ins; no telemetry and no third-party requests.
+
+## Preview
 
 ```
-● 丢包 12%  ·  38ms  ·  223.5.5.5
+● Loss 12% · 38ms
 ```
 
-- 绿点 = 0%，黄点 = 有丢包但 < 40%，红点 = ≥ 40% 或全部目标不可达
-- 数字是「最差的那条链路」：任一目标丢包，挂件就报它（宁可报警，不粉饰）
-- 无数据/首轮未完成时显示「采样中」
+| Colour | Meaning |
+| --- | --- |
+| Green | 0% loss |
+| Amber | some loss, below 5% |
+| Red | 5% or more loss |
 
-## 安装
+Hover the pill for the per-target breakdown; click it to open the settings card. Before the first sample completes the pill shows `Loss …`.
 
-### 通过 dsh-market（推荐）
+## Install
 
-在 **插件 → 插件市场** 里搜 `dsh-netloss`，点安装，按提示刷新页面。
+**dsh-market** — open *Plugins → Plugin marketplace*, search for `dsh-netloss`, install and reload the window.
 
-### 命令行
+**CLI**
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-netloss
+dsh plugin --profile <profile> add dsh-netloss
 ```
 
-装完重启宿主（或让它热加载）。
+Restart the host (or let it hot-reload) after installation.
 
-## 配置
+Requirements: DeepSeek Harness ≥ `0.2.0-rc.1` and a system `ping` command. Windows, macOS and Linux are supported.
 
-点挂件上的胶囊即可展开配置卡片：
+## Configuration
 
-| 项 | 说明 | 范围 |
+| Option | Description | Default / range |
 | --- | --- | --- |
-| 采样目标 | 每行一个 IP/域名，最多 4 个 | 默认 `223.5.5.5`、`1.1.1.1` |
-| 采样间隔 | 每轮采样间隔 | 1–60 秒，默认 3 秒 |
-| 统计窗口 | 保留最近多少轮算丢包率 | 1–200，默认 20 |
+| Targets | IP addresses or host names, one per line, up to 4 | `223.5.5.5`, `8.8.8.8` |
+| Sampling interval | Seconds between probe rounds | 3 s; 1–60 s |
+| Window | Number of recent rounds used for the loss rate | 20; 1–200 |
 
-- 预设：阿里 DNS / 国内+国际 / 当前网关（网关由宿主自动探测，也可在卡片里一键填入）
-- 保存即生效，无需重启；「恢复默认」清回内置配置
-- 配置文件：`~/.dsh/dsh-netloss.json`（或 `$DSH_HOME/dsh-netloss.json`）
+- Presets: Alibaba DNS (`223.5.5.5`), China + global (`223.5.5.5`, `8.8.8.8`) and the host-detected default gateway.
+- Changes apply immediately. **Reset to defaults** restores the built-in configuration.
+- Configuration file: `~/.dsh/dsh-netloss.json` (or `$DSH_HOME/dsh-netloss.json`).
 
-## 原理与边界
+## How it works
 
-- 宿主侧 `child_process` 调系统 `ping`（Windows `-n`/`-w`，macOS/Linux `-c`/`-W`），不经浏览器，
-  所以不受页面 CORS / 混合内容限制
-- 单个目标超时 1.5 秒，一轮内并行探测；不可达目标会让该轮耗时变长（正常现象）
-- **显示的是 ICMP 可达性**：某些网络会屏蔽到公共 DNS 的 ICMP（例如部分线路到 `1.1.1.1` 常年 100%），
-  这时的 100% 是真实测量结果，不代表你的 TCP/HTTPS 也断了。建议至少留一个「网关」或本地运营商 DNS 作参照
-- 不联网、不上报、不写日志文件；只读本机网络与自己的配置文件
+- The host calls the system `ping` (`-n 1 -w <timeout>` on Windows, `-c 1 -W <seconds>` on macOS and Linux) for every target. A reply counts when the exit code is 0 and the output contains a `<number>ms` RTT.
+- Each round probes all targets in parallel with a 1.5 s reply timeout. An unreachable target can make a round last a little longer.
+- Loss rate = rounds without a reply / rounds in the window. Jitter = mean absolute difference between consecutive successful RTTs.
+- **ICMP only.** Some networks filter or rate-limit ICMP towards public resolvers — a target such as `8.8.8.8` can honestly report 100% loss while HTTPS still works fine. That number measures ICMP reachability, not TCP. Keep the gateway or a local resolver among your targets as a reference.
+- HTTP routes: `GET /plugins/dsh-netloss/api/status` and `POST /plugins/dsh-netloss/api/config` (requires the `x-dsh-netloss: 1` header). Both are served from the same origin by the DSH web server.
+- Nothing leaves your machine: the plugin only pings the addresses you configure and writes its own configuration file.
 
-## 开发
+## Development
 
 ```sh
 node --check index.js && node --check client.js
 ```
 
-- `index.js`：宿主半 —— 采样器、`/plugins/dsh-netloss/api/status`、`.../config` 路由
-- `client.js`：客户端半 —— `conversation.composer.dock` 槽位里的胶囊 + 配置卡片
-- `cordis.patch.yml`：把 `dsh-netloss` 这一行插进 profile 的 loader
+| File | Role |
+| --- | --- |
+| `index.js` | Host half: sampler and HTTP routes. |
+| `client.js` | Browser half: pill and settings card, registered on the `conversation.composer.dock` slot. UI copy follows the DSH locale (Chinese / English, browser language as fallback). |
+| `cordis.patch.yml` | Bundle patch that inserts the plugin into the profile loader. |
+| `locale/*.json` | Plugin title and description shown in the plugin manager. |
+| `docs/DETAIL.md` | Design notes (Chinese). |
 
 ## License
 
-MIT
-
----
-
-## English
-
-A resident packet-loss pill above the chat composer for DeepSeek Harness. The host samples
-targets with the system `ping`; the page shows loss rate and average RTT every few seconds.
-Click the pill to edit targets, interval and window; settings persist to
-`~/.dsh/dsh-netloss.json`.
-
-- Worst-link reporting: any target losing packets raises the number, so a degraded path is
-  never averaged away.
-- ICMP caveat: networks that filter ICMP to public resolvers show a genuine 100% to that
-  target; keep the gateway or a local resolver as a reference.
-- No telemetry, no network calls of its own: it only pings the addresses you configure.
-
-Install: `dsh plugin --profile <profile> add dsh-netloss`, or search it in **Plugins → Market**.
-
-MIT licensed.
+[MIT](LICENSE) © pfeak

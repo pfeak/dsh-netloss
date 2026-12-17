@@ -23,8 +23,8 @@ const ROUTE = '/plugins/dsh-netloss/api'
 const CSRF_HEADER = 'x-dsh-netloss'
 
 const DEFAULTS = {
-  /** 默认探测目标：阿里公共 DNS + Cloudflare DNS（一个近、一个远）。 */
-  targets: ['223.5.5.5', '1.1.1.1'],
+  /** 默认探测目标：阿里公共 DNS + Google Public DNS（一个近、一个远）。 */
+  targets: ['223.5.5.5', '8.8.8.8'],
   /** 采样间隔（毫秒）。 */
   intervalMs: 3000,
   /** 滑动窗口内的样本数，丢包率按窗口统计。 */

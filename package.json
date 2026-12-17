@@ -2,7 +2,7 @@
   "name": "dsh-netloss",
   "version": "0.1.0",
   "type": "module",
-  "description": "Real-time packet-loss pill above the chat composer for DeepSeek Harness: ICMP sampling in the host, loss rate and RTT on the page, click to configure targets and cadence.",
+  "description": "Real-time packet-loss pill above the chat composer for DeepSeek Harness: system ICMP sampling in the host, loss rate and RTT on the page, click to configure targets and cadence.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -43,7 +43,7 @@
     "locale/*.json",
     "docs",
     "icon.svg",
-    "README.md",
+    "README*.md",
     "LICENSE"
   ],
   "dsh": {

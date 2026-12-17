@@ -24,6 +24,109 @@ window.__ModuleLoader__.load({
       bad: { dot: '#ef4444', text: '#dc2626' },
     }
 
+    /**
+     * 界面文案：跟随 DSH 的 locale 服务（中文 / English），没有该服务时按浏览器语言兜底。
+     * 不做构建，两种语言都内联在这个文件里。
+     */
+    const MESSAGES = {
+      zh: {
+        'pill.label': '丢包 {value}%',
+        'pill.measuring': '丢包 …',
+        'pill.unavailable': '丢包 —',
+        'pill.aria': '丢包率',
+        'pill.apiDown': '采样接口不可用：{error}',
+        'pill.row': '{target} 丢包 {loss}% 延迟 {rtt} ({recv}/{sent})',
+        'pill.window': '窗口 {window} 次 · 每 {interval}s 采样',
+        'detail.loss': '丢包 {value}%',
+        'detail.latency': '延迟 {value}',
+        'detail.jitter': '抖动 {value}',
+        'config.title': '丢包探测设置',
+        'config.placeholder': '每行一个地址，如 223.5.5.5',
+        'config.presetAli': '阿里 DNS',
+        'config.presetGlobal': '国内+国际',
+        'config.presetGateway': '网关 {gateway}',
+        'config.interval': '采样',
+        'config.window': '窗口',
+        'config.save': '保存并生效',
+        'config.saving': '保存中…',
+        'config.reset': '恢复默认',
+        'config.resetDone': '已恢复默认',
+        'config.applied': '已生效：{count} 个目标 / {interval}s',
+        'config.diskFail': '{text}（写盘失败：{error}）',
+        'config.fail': '失败：{error}',
+        'config.needTarget': '至少填一个探测地址',
+      },
+      en: {
+        'pill.label': 'Loss {value}%',
+        'pill.measuring': 'Loss …',
+        'pill.unavailable': 'Loss —',
+        'pill.aria': 'Packet loss rate',
+        'pill.apiDown': 'Probe API unavailable: {error}',
+        'pill.row': '{target} loss {loss}% latency {rtt} ({recv}/{sent})',
+        'pill.window': 'Window {window} · every {interval}s',
+        'detail.loss': 'Loss {value}%',
+        'detail.latency': 'Latency {value}',
+        'detail.jitter': 'Jitter {value}',
+        'config.title': 'Packet-loss settings',
+        'config.placeholder': 'One target per line, e.g. 223.5.5.5',
+        'config.presetAli': 'Alibaba DNS',
+        'config.presetGlobal': 'China + global',
+        'config.presetGateway': 'Gateway {gateway}',
+        'config.interval': 'Interval',
+        'config.window': 'Window',
+        'config.save': 'Save & apply',
+        'config.saving': 'Saving…',
+        'config.reset': 'Reset to defaults',
+        'config.resetDone': 'Defaults restored',
+        'config.applied': 'Applied: {count} target(s) / {interval}s',
+        'config.diskFail': '{text} (failed to save: {error})',
+        'config.fail': 'Failed: {error}',
+        'config.needTarget': 'Enter at least one target',
+      },
+    }
+
+    function normalizeLang(value) {
+      return String(value || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'
+    }
+
+    let currentLang = 'en'
+    const langListeners = new Set()
+    try {
+      if (typeof navigator !== 'undefined' && navigator.language) currentLang = normalizeLang(navigator.language)
+    } catch {
+      /* keep English */
+    }
+
+    /** 切换界面语言并通知已挂载的组件重绘。 */
+    function setLang(value) {
+      const next = normalizeLang(value)
+      if (next === currentLang) return
+      currentLang = next
+      for (const listener of [...langListeners]) listener()
+    }
+
+    /** 取一条文案，`{name}` 占位符用 params 替换。 */
+    function t(key, params) {
+      let text = (MESSAGES[currentLang] && MESSAGES[currentLang][key]) ?? MESSAGES.en[key] ?? key
+      if (params) {
+        for (const name of Object.keys(params)) text = text.split(`{${name}}`).join(String(params[name]))
+      }
+      return text
+    }
+
+    /** 订阅语言变化；组件每次重绘都会重新调用 t()。 */
+    function useLang() {
+      const [, setTick] = React.useState(0)
+      React.useEffect(() => {
+        const bump = () => setTick((value) => value + 1)
+        langListeners.add(bump)
+        return () => {
+          langListeners.delete(bump)
+        }
+      }, [])
+      return currentLang
+    }
+
     /** 丢包率 → 色调。 */
     function toneOf(lossPct) {
       if (lossPct === null || lossPct === undefined) return TONE.idle
@@ -62,16 +165,21 @@ window.__ModuleLoader__.load({
         },
         h('span', { style: { width: 6, height: 6, borderRadius: 3, background: tone.dot, flex: 'none', alignSelf: 'center' } }),
         h('span', { style: { color: 'var(--dsw-text-1, #333)', minWidth: 96 } }, row.target),
-        h('span', { style: { color: tone.text, minWidth: 54 } }, `丢包 ${formatPercent(row.lossPct)}%`),
-        h('span', { style: { color: 'var(--dsw-text-2, #666)' } }, `延迟 ${formatMs(row.avg)}`),
-        h('span', { style: { color: 'var(--dsw-text-3, #999)' } }, `抖动 ${row.jitter === null ? '—' : `${row.jitter}ms`}`),
+        h('span', { style: { color: tone.text, minWidth: 54 } }, t('detail.loss', { value: formatPercent(row.lossPct) })),
+        h('span', { style: { color: 'var(--dsw-text-2, #666)' } }, t('detail.latency', { value: formatMs(row.avg) })),
+        h(
+          'span',
+          { style: { color: 'var(--dsw-text-3, #999)' } },
+          t('detail.jitter', { value: row.jitter === null ? '—' : `${row.jitter}ms` }),
+        ),
         h('span', { style: { color: 'var(--dsw-text-3, #999)' } }, `${row.recv}/${row.sent}`),
       )
     }
 
     /** 最近若干次采样的条形图：红条 = 丢包，灰条高度 = 延迟。 */
     function sparkline(rows) {
-      const series = (rows && rows[0] && rows[0].history) || []
+      // 只画最近 24 个样本，窗口调到 200 也不会把胶囊撑成一条长带。
+      const series = ((rows && rows[0] && rows[0].history) || []).slice(-24)
       if (series.length === 0) return null
       const peak = Math.max(30, ...series.map((value) => (value === null ? 0 : value)))
       return h(
@@ -131,6 +239,7 @@ window.__ModuleLoader__.load({
 
     /** 展开后的配置卡片：改目标 / 采样间隔 / 统计窗口，保存即生效并落盘。 */
     function ConfigCard({ snap, onSaved }) {
+      useLang()
       const startTargets = ((snap && snap.targets) || []).map((row) => row.target)
       const [targets, setTargets] = React.useState(startTargets.join('\n'))
       const [intervalMs, setIntervalMs] = React.useState((snap && snap.intervalMs) || 3000)
@@ -152,9 +261,9 @@ window.__ModuleLoader__.load({
           const data = await response.json()
           if (!response.ok || (data && data.error)) throw new Error((data && data.error) || `HTTP ${response.status}`)
           onSaved(data)
-          setNotice(data.persisted === false ? `${okText}（写盘失败：${data.persistError}）` : okText)
+          setNotice(data.persisted === false ? t('config.diskFail', { text: okText, error: data.persistError }) : okText)
         } catch (error) {
-          setNotice(`失败：${error && error.message ? error.message : String(error)}`)
+          setNotice(t('config.fail', { error: error && error.message ? error.message : String(error) }))
         } finally {
           setBusy(false)
         }
@@ -166,10 +275,13 @@ window.__ModuleLoader__.load({
           .map((item) => item.trim())
           .filter(Boolean)
         if (list.length === 0) {
-          setNotice('至少填一个探测地址')
+          setNotice(t('config.needTarget'))
           return
         }
-        void submit({ targets: list, intervalMs, windowSize }, `已生效：${list.length} 个目标 / ${intervalMs / 1000}s`)
+        void submit(
+          { targets: list, intervalMs, windowSize },
+          t('config.applied', { count: list.length, interval: intervalMs / 1000 }),
+        )
       }
 
       const gateway = snap && snap.gateway
@@ -195,13 +307,13 @@ window.__ModuleLoader__.load({
           },
           onClick: (event) => event.stopPropagation(),
         },
-        h('div', { style: { color: 'var(--dsw-text-2, #666)', fontSize: 11, fontWeight: 600 } }, '丢包探测设置'),
+        h('div', { style: { color: 'var(--dsw-text-2, #666)', fontSize: 11, fontWeight: 600 } }, t('config.title')),
         h('textarea', {
           value: targets,
           onChange: (event) => setTargets(event.target.value),
           rows: Math.min(4, Math.max(1, targets.split(/\n/).length)),
           spellCheck: false,
-          placeholder: '每行一个地址，如 223.5.5.5',
+          placeholder: t('config.placeholder'),
           style: {
             marginTop: 6,
             width: '100%',
@@ -218,14 +330,22 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: { display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' } },
-          h('button', { type: 'button', style: chipStyle(false), onClick: () => setTargets('223.5.5.5') }, '阿里 DNS'),
-          h('button', { type: 'button', style: chipStyle(false), onClick: () => setTargets('223.5.5.5\n1.1.1.1') }, '国内+国际'),
+          h('button', { type: 'button', style: chipStyle(false), onClick: () => setTargets('223.5.5.5') }, t('config.presetAli')),
+          h(
+            'button',
+            { type: 'button', style: chipStyle(false), onClick: () => setTargets('223.5.5.5\n8.8.8.8') },
+            t('config.presetGlobal'),
+          ),
           gateway
-            ? h('button', { type: 'button', style: chipStyle(false), onClick: () => setTargets(gateway) }, `网关 ${gateway}`)
+            ? h(
+                'button',
+                { type: 'button', style: chipStyle(false), onClick: () => setTargets(gateway) },
+                t('config.presetGateway', { gateway }),
+              )
             : null,
         ),
         field(
-          '采样',
+          t('config.interval'),
           INTERVALS.map((ms) =>
             h(
               'button',
@@ -235,7 +355,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         field(
-          '窗口',
+          t('config.window'),
           WINDOWS.map((size) =>
             h(
               'button',
@@ -263,17 +383,17 @@ window.__ModuleLoader__.load({
                 cursor: busy ? 'default' : 'pointer',
               },
             },
-            busy ? '保存中…' : '保存并生效',
+            busy ? t('config.saving') : t('config.save'),
           ),
           h(
             'button',
             {
               type: 'button',
               disabled: busy,
-              onClick: () => void submit({ reset: true }, '已恢复默认'),
+              onClick: () => void submit({ reset: true }, t('config.resetDone')),
               style: chipStyle(false),
             },
-            '恢复默认',
+            t('config.reset'),
           ),
         ),
         notice
@@ -284,6 +404,7 @@ window.__ModuleLoader__.load({
 
     /** 输入框上方的常驻胶囊。 */
     function NetLossPill() {
+      useLang()
       const [snap, setSnap] = React.useState(null)
       const [failure, setFailure] = React.useState(null)
       const [open, setOpen] = React.useState(false)
@@ -324,24 +445,40 @@ window.__ModuleLoader__.load({
       const expanded = !open && hover
 
       const label = failure
-        ? '丢包 —'
+        ? t('pill.unavailable')
         : snap && snap.ok
-          ? `丢包 ${formatPercent(lossPct)}%`
-          : '丢包 …'
+          ? t('pill.label', { value: formatPercent(lossPct) })
+          : t('pill.measuring')
 
       const latency = snap && snap.ok && snap.avgRtt !== null ? ` · ${formatMs(snap.avgRtt)}` : ''
 
       const rows = (snap && snap.targets) || []
       const tooltip = failure
-        ? `采样接口不可用：${failure}`
+        ? t('pill.apiDown', { error: failure })
         : rows
-            .map((row) => `${row.target} 丢包 ${formatPercent(row.lossPct)}% 延迟 ${formatMs(row.avg)} (${row.recv}/${row.sent})`)
+            .map((row) =>
+              t('pill.row', {
+                target: row.target,
+                loss: formatPercent(row.lossPct),
+                rtt: formatMs(row.avg),
+                recv: row.recv,
+                sent: row.sent,
+              }),
+            )
             .join('\n')
 
       return h(
         'div',
         {
-          style: { display: 'flex', justifyContent: 'center', padding: '2px 0 4px', position: 'relative' },
+          style: {
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            flex: 'none',
+            padding: '2px 0 4px',
+            position: 'relative',
+            whiteSpace: 'nowrap',
+          },
         },
         expanded && rows.length > 0
           ? h(
@@ -369,7 +506,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { style: { color: 'var(--dsw-text-3, #999)', fontSize: 10, paddingTop: 2 } },
-                `窗口 ${snap.windowSize} 次 · 每 ${Math.round(snap.intervalMs / 1000)}s 采样`,
+                t('pill.window', { window: snap.windowSize, interval: Math.round(snap.intervalMs / 1000) }),
               ),
             )
           : null,
@@ -391,11 +528,14 @@ window.__ModuleLoader__.load({
             onMouseEnter: () => setHover(true),
             onMouseLeave: () => setHover(false),
             title: tooltip,
-            'aria-label': tooltip || '丢包率',
+            'aria-label': tooltip || t('pill.aria'),
             style: {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
+              flex: 'none',
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
               padding: '1px 8px',
               borderRadius: 999,
               border: '1px solid var(--dsw-border, rgba(127,127,127,0.25))',
@@ -419,6 +559,37 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
+        // 跟随 DSH 的界面语言；没有 locale 服务的老宿主退回浏览器语言。
+        try {
+          if (typeof ctx.inject === 'function') {
+            ctx.inject(['locale'], (scope) => {
+              const locale = scope.locale
+              if (!locale || typeof locale.getSnapshot !== 'function') return
+              const sync = () => {
+                try {
+                  const active = locale.getSnapshot() && locale.getSnapshot().active
+                  if (active) setLang(active)
+                } catch {
+                  /* ignore malformed locale snapshots */
+                }
+              }
+              sync()
+              if (typeof locale.subscribe !== 'function') return
+              if (typeof scope.effect === 'function') {
+                scope.effect(() => {
+                  const off = locale.subscribe(sync)
+                  return () => {
+                    if (typeof off === 'function') off()
+                  }
+                }, 'dsh-netloss: locale')
+              } else {
+                locale.subscribe(sync)
+              }
+            })
+          }
+        } catch {
+          /* locale service is optional; browser language is the fallback */
+        }
         ctx.slots.inject('conversation.composer.dock', () =>
           ctx.slots.register(
             {
