@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/pfeak/dsh-netloss.git"
   },
-  "homepage": "https://github.com/pfeak/dsh-netloss",
+  "homepage": "https://github.com/pfeak/dsh-netloss#readme",
   "bugs": {
     "url": "https://github.com/pfeak/dsh-netloss/issues"
   },
@@ -24,7 +24,11 @@
     "ping"
   ],
   "engines": {
-    "dsh": ">=0.2.1 <0.3.0"
+    "dsh": ">=0.2.0-rc.1"
+  },
+  "author": {
+    "name": "pfeak",
+    "url": "https://github.com/pfeak"
   },
   "exports": {
     ".": "./index.js",
